@@ -1,0 +1,8 @@
+{
+  "files": {
+    "setec-astronomy.zsh": {
+      "description": "Loads your listed secrets from Keeper into every new terminal, using a quick saved copy so startup is instant. It adds commands to refresh, add, list and hide secrets.",
+      "name": "Secrets loader"
+    }
+  }
+}

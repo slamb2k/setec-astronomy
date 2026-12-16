@@ -1,0 +1,8 @@
+{
+  "files": {
+    "install.sh": {
+      "description": "Downloads the loader from GitHub, creates your secrets list if missing, and adds a marked block to your zsh startup file; --uninstall removes them but keeps your list.",
+      "name": "Installer"
+    }
+  }
+}
