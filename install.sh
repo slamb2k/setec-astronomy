@@ -19,7 +19,10 @@ END="# <<< setec-astronomy <<<"
 
 say() { printf '%s\n' "$*"; }
 warn() { printf 'warning: %s\n' "$*" >&2; }
-die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+die() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
 
 banner() {
   cat <<'ART'
@@ -48,8 +51,8 @@ remove_hook() {
   [[ -f $ZSHRC ]] && grep -qF "$BEGIN" "$ZSHRC" || return 0
   local tmp
   tmp="$(mktemp)"
-  awk -v b="$BEGIN" -v e="$END" '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$ZSHRC" > "$tmp"
-  cat "$tmp" > "$ZSHRC"  # keeps the file's permissions and any symlink
+  awk -v b="$BEGIN" -v e="$END" '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$ZSHRC" >"$tmp"
+  cat "$tmp" >"$ZSHRC" # keeps the file's permissions and any symlink
   rm -f "$tmp"
 }
 
@@ -61,7 +64,7 @@ for arg in "$@"; do
   esac
 done
 
-if (( UNINSTALL )); then
+if ((UNINSTALL)); then
   banner "Uninstalling"
   remove_hook
   rm -f "$SCRIPT"
@@ -101,12 +104,12 @@ if grep -qsF "$BEGIN" "$ZSHRC"; then
   say "$ZSHRC already loads it."
 else
   mkdir -p "$ZDOT"
-  printf '\n%s\n[[ -r "%s" ]] && source "%s"\n%s\n' "$BEGIN" "$SCRIPT" "$SCRIPT" "$END" >> "$ZSHRC"
+  printf '\n%s\n[[ -r "%s" ]] && source "%s"\n%s\n' "$BEGIN" "$SCRIPT" "$SCRIPT" "$END" >>"$ZSHRC"
   say "Added the loader to $ZSHRC"
 fi
 
 say ""
-if (( ${#missing[@]} )); then
+if ((${#missing[@]})); then
   warn "missing: ${missing[*]}. Install them before using the commands:"
   [[ " ${missing[*]} " == *" keeper "* ]] && say "  pipx install keepercommander"
   [[ " ${missing[*]} " == *" jq "* ]] && say "  jq: your package manager (apt install jq, brew install jq)"

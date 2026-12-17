@@ -142,3 +142,18 @@ curl -fsSL https://raw.githubusercontent.com/slamb2k/setec-astronomy/main/instal
 ```
 
 This removes the script and the loader block. Your list file and your Keeper records are left alone.
+
+## Development
+
+Checks need `bash`, `zsh`, [ShellCheck](https://www.shellcheck.net/) and [shfmt](https://github.com/mvdan/sh). CI runs the same checks on every pull request.
+
+```sh
+make check         # lint and format check together
+make lint          # bash -n and shellcheck on install.sh, zsh -n on setec-astronomy.zsh
+make format-check  # shfmt -d on install.sh (fails if anything would change)
+make format        # shfmt -w: rewrites install.sh in place
+```
+
+shfmt takes its style (2-space indent, indented `case` branches) from `.editorconfig`. ShellCheck and shfmt don't support zsh, so `setec-astronomy.zsh` gets a syntax check only.
+
+`.shipyardd/worker.Dockerfile` gives shipyardd workers the same tools.
