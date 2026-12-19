@@ -1,0 +1,118 @@
+{
+  "$schema": "floorplan/architecture@1",
+  "edges": [
+    {
+      "description": "Runs the Keeper command-line tool to read and create records named env:global:<NAME>.",
+      "from": "loader",
+      "kind": "call",
+      "label": "fetches secrets",
+      "to": "keeper"
+    },
+    {
+      "from": "installer",
+      "kind": "http",
+      "label": "downloads loader",
+      "to": "github"
+    },
+    {
+      "from": "installer",
+      "kind": "config",
+      "label": "installs and hooks into .zshrc",
+      "to": "loader"
+    }
+  ],
+  "flows": [
+    {
+      "id": "install",
+      "steps": [
+        {
+          "node": "installer",
+          "note": "You run the install line"
+        },
+        {
+          "node": "github",
+          "note": "The loader script is downloaded from the main branch"
+        },
+        {
+          "node": "loader",
+          "note": "Installed and loaded by every new shell"
+        }
+      ],
+      "title": "Install"
+    },
+    {
+      "id": "load",
+      "steps": [
+        {
+          "node": "loader",
+          "note": "A new shell loads the saved copy instantly"
+        },
+        {
+          "node": "keeper",
+          "note": "Out-of-date secrets are refreshed from Keeper in the background"
+        }
+      ],
+      "title": "Secrets appear in a shell"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "loader",
+      "kind": "script",
+      "label": "Secrets loader",
+      "paths": [
+        "setec-astronomy.zsh"
+      ],
+      "summary": "Loaded by every zsh shell; gives you commands to add, refresh, list and temporarily hide secrets, and keeps a quick in-memory copy so new shells start instantly without waiting on Keeper."
+    },
+    {
+      "id": "installer",
+      "kind": "script",
+      "label": "Installer",
+      "paths": [
+        "install.sh"
+      ],
+      "summary": "Downloads the loader from GitHub, creates your secrets list if missing, and adds a marked block to your shell startup file; it can also remove them again."
+    },
+    {
+      "id": "keeper",
+      "kind": "external",
+      "label": "Keeper",
+      "summary": "The password vault where each secret is stored as a record."
+    },
+    {
+      "hosts": [
+        "raw.githubusercontent.com"
+      ],
+      "id": "github",
+      "kind": "external",
+      "label": "GitHub",
+      "summary": "Where the installer downloads the loader script from."
+    }
+  ],
+  "project": {
+    "entrypoints": [
+      "install.sh",
+      "setec-astronomy.zsh"
+    ],
+    "name": "setec-astronomy",
+    "summary": "A small tool that keeps your API keys in Keeper and makes them appear as ordinary environment variables in every zsh shell. It is two shell scripts: an installer and the script that loads the secrets."
+  },
+  "tour": [
+    {
+      "node": "installer",
+      "note": "One command downloads the loader and wires it into your shell.",
+      "title": "Installing"
+    },
+    {
+      "node": "loader",
+      "note": "Where all the commands live and where secrets are loaded and cached.",
+      "title": "The loader"
+    },
+    {
+      "node": "keeper",
+      "note": "The vault that holds the real secret values.",
+      "title": "Keeper"
+    }
+  ]
+}
